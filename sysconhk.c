@@ -1,5 +1,4 @@
 #include <pspkernel.h>
-#include <pspctrl.h>
 
 #include "sysconhk.h"
 
@@ -24,19 +23,19 @@ void syscon_make_checksum(void *data)
 	u8 sum;
 	u8 *ptr = (u8 *)data;
 	int size = ptr[1];
-	
+
 	sum = 0;
 	for(i=0;i<size;i++)
 		sum += *ptr++;
 	*ptr = sum^0xff;
 }
 
-static void syscon_debug_callback0(sceSysconPacket *packet)
-{
-	while(1);
-}
-
-static void syscon_transmit_callback(sceSysconPacket *packet)
+/*
+ * The original Hold+ spun forever (while(1)) in the two "should never be
+ * called" handlers. A plugin you run daily should not be able to hang the
+ * console, so they are harmless no-ops here.
+ */
+static void syscon_nop_callback(sceSysconPacket *packet)
 {
 }
 
@@ -45,25 +44,18 @@ static void syscon_receive_callback(sceSysconPacket *packet)
 	switch(packet->tx_cmd)
 	{
 	case 0x07:
-		syscon_ctrl(packet);
-		break;
 	case 0x08:
 		syscon_ctrl(packet);
 		break;
 	}
 }
 
-static void syscon_debug_callback3(sceSysconPacket *packet)
-{
-	while(1);
-}
-
 static sceSysconDebugHandlers syscon_debug_callbacks =
 {
-	syscon_debug_callback0,
-	syscon_transmit_callback,
+	syscon_nop_callback,
+	syscon_nop_callback,
 	syscon_receive_callback,
-	syscon_debug_callback3
+	syscon_nop_callback
 };
 
 void install_syscon_hook(void)
