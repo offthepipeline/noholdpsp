@@ -1,0 +1,24 @@
+name: Build NoHold
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: ghcr.io/pspdev/pspdev:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Remove unused systemctrl lib from Makefile
+        run: sed -i 's/-lpspsystemctrl_kernel//g' Makefile
+
+      - name: Build
+        run: make
+
+      - name: Upload the plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: nohold-prx
+          path: "*.prx"
